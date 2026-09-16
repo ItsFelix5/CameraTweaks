@@ -7,6 +7,7 @@
     "CameraMixin",
     "ClientMixin",
     "EntityMixin",
+    "FirstPersonHandsAndItemsMixin",
     "FogRendererMixin",
     "HeldItemRendererMixin",
     "InputMixin",

@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.15.5'
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
     id 'maven-publish'
 }
 
@@ -16,6 +16,9 @@ repositories {
     }
     maven {
         url = "https://maven.quiltmc.org/repository/release/"
+    }
+    maven {
+        url = "https://maven.isxander.dev/releases"
     }
     mavenCentral()
 }

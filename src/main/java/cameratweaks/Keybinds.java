@@ -1,11 +1,11 @@
 package cameratweaks;
 
 import cameratweaks.config.Config;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Supplier;
 
@@ -14,25 +14,25 @@ import static cameratweaks.Util.client;
 public class Keybinds {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("cameratweaks", "cameratweaks"));
 
-    public static final BetterKeybind freecam = new BetterKeybind("freecam", GLFW.GLFW_KEY_H)
+    public static final BetterKeybind freecam = new BetterKeybind("freecam", InputConstants.KEY_H)
             .toggle().onPress(Freecam::enable, Freecam::disable);
 
-    public static final BetterKeybind saveFreecam = new BetterKeybind("freecam.save", GLFW.GLFW_KEY_J);
+    public static final BetterKeybind saveFreecam = new BetterKeybind("freecam.save", InputConstants.KEY_J);
 
-    public static final BetterKeybind playerMovement = new BetterKeybind("freecam.movement", GLFW.GLFW_KEY_J)
+    public static final BetterKeybind playerMovement = new BetterKeybind("freecam.movement", InputConstants.KEY_J)
             .toggle().onPress(Freecam::playerMovement, Freecam::cameraMovement);
 
-    public static final BetterKeybind zoom = new BetterKeybind("zoom", GLFW.GLFW_KEY_C).onPress(Zoom::start, Zoom::stop);
+    public static final BetterKeybind zoom = new BetterKeybind("zoom", InputConstants.KEY_C).onPress(Zoom::start, Zoom::stop);
 
-    public static final BetterKeybind thirdPersonModifier = new BetterKeybind("thirdPersonModifier", GLFW.GLFW_KEY_UNKNOWN);
+    public static final BetterKeybind thirdPersonModifier = new BetterKeybind("thirdPersonModifier", 0);
 
-    public static final BetterKeybind freelook = new BetterKeybind("freelook", GLFW.GLFW_KEY_UNKNOWN)
+    public static final BetterKeybind freelook = new BetterKeybind("freelook", 0)
             .toggle().onPress(Freelook::start, Freelook::stop);
 
     public static void init() {
-        new BetterKeybind("freelook.hold", GLFW.GLFW_KEY_UNKNOWN)
+        new BetterKeybind("freelook.hold", 0)
                 .onPress(() -> freelook.setEnabled(true), () -> freelook.setEnabled(false)).condition(()->Freelook.state != Freelook.State.THIRD_PERSON);
-        new BetterKeybind("fullbright", GLFW.GLFW_KEY_Y).toggle().defaultEnabled(Config.get().fullbright).onPress(
+        new BetterKeybind("fullbright", InputConstants.KEY_Y).toggle().defaultEnabled(Config.get().fullbright).onPress(
                 () -> {
                     Config.get().fullbright = true;
                     client.gameRenderer.gameRenderState().lightmapRenderState.needsUpdate = true;
@@ -43,7 +43,7 @@ public class Keybinds {
                     client.gameRenderer.gameRenderState().lightmapRenderState.needsUpdate = true;
                     Config.HANDLER.save();
                 });
-        new BetterKeybind("disableFog", GLFW.GLFW_KEY_UNKNOWN).toggle().defaultEnabled(Config.get().disableFog).onPress(
+        new BetterKeybind("disableFog", 0).toggle().defaultEnabled(Config.get().disableFog).onPress(
                 () -> {
                     Config.get().disableFog = true;
                     Config.HANDLER.save();

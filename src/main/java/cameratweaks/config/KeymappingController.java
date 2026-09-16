@@ -12,12 +12,11 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
 
 public record KeymappingController(Option<Integer> option) implements Controller<Integer> {
     @Override
     public Component formatValue() {
-        return InputConstants.Type.KEYSYM.getOrCreate(option.pendingValue()).getDisplayName();
+        return InputConstants.Type.KEYBOARD.getOrCreate(option.pendingValue()).getDisplayName();
     }
 
     @Override
@@ -50,7 +49,7 @@ public record KeymappingController(Option<Integer> option) implements Controller
         public boolean keyPressed(@NonNull KeyEvent event) {
             if (!listening) return false;
             listening = false;
-            if(event.key() != GLFW.GLFW_KEY_ESCAPE) control.option().requestSet(event.key());
+            if(event.key() != InputConstants.KEY_ESCAPE) control.option().requestSet(event.key());
             return true;
         }
 
