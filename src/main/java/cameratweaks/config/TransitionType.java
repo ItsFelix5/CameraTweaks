@@ -32,12 +32,12 @@ public enum TransitionType {
     QUINT_OUT(5),
     QUINT_IN_OUT(5),
 
-    EXPO_IN(x -> (float) pow(2.0, 10.0 * x - 10.0), x -> 1F + (float) log(x) / ((float) log(2F) / 10F)),
-    EXPO_OUT(x -> 1F - (float) pow(2.0, -10.0 * x), x -> (float) -log(1.0 - x) / ((float) log(2F) / 10F)),
+    EXPO_IN(x -> (float) pow(2.0, 10.0 * x - 10.0), x -> 1F + (float) (log(x) / (10.0 * log(2.0)))),
+    EXPO_OUT(x -> 1F - (float) pow(2.0, -10.0 * x), x -> (float) (-log(1.0 - x) / (10.0 * log(2.0)))),
     EXPO_IN_OUT(x -> x < 0.5F ? (float) pow(2, 20 * x - 10) / 2F : (2F - (float) pow(2, -20 * x + 10)) / 2F),
 
-    CIRC_IN(x-> 1F - sqrt(1F - x * x), x-> 1F - sqrt(1F - (1F - x) * (1F - x))),
-    CIRC_OUT(x-> sqrt(1F - (x - 1F) * (x - 1F)), x-> sqrt(1F - x * x)),
+    CIRC_IN(x-> 1F - sqrt(1F - x * x), x-> sqrt(1F - (x - 1F) * (x - 1F))),
+    CIRC_OUT(x-> sqrt(1F - (x - 1F) * (x - 1F)), x-> 1F - sqrt(1F - x * x)),
     CIRC_IN_OUT(x-> x < 0.5F ? (1F - sqrt(1F - (float) pow(2.0 * x, 2.0))) / 2F : (sqrt(1F - (float) pow(-2.0 * x + 2.0, 2.0)) + 1F) / 2F);
 
     private final Function<Float, Float> function;
@@ -46,10 +46,10 @@ public enum TransitionType {
     TransitionType(int i) {
         if(name().endsWith("_IN")) {
             this.function = x -> (float) pow(x, i);
-            this.inverse = x -> 1F - (float) pow(1.0 - x, i);
+            this.inverse = x -> (float) pow(x, 1.0 / i);
         } else if(name().endsWith("_IN_OUT")) {
             float mul = (float) pow(2.0, i - 1.0);
-            this.function = x -> x < 0.5F? mul * (float) pow(x, i) : 1F - (float) pow(-2.0 * x + 2.0, x) / 2F;
+            this.function = x -> x < 0.5F? mul * (float) pow(x, i) : 1F - (float) pow(-2.0 * x + 2.0, i) / 2F;
             this.inverse = null;
         } else {
             this.function = x -> 1F - (float) pow(1.0 - x, i);

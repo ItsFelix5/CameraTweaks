@@ -9,16 +9,12 @@ import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
-import dev.isxander.yacl3.gui.OptionListWidget;
-import dev.isxander.yacl3.gui.YACLScreen;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
-
-import static cameratweaks.Util.client;
 
 public class Config {
     public static ConfigClassHandler<Config> HANDLER = ConfigClassHandler.createBuilder(Config.class)
@@ -69,9 +65,10 @@ public class Config {
     }
 
     public Screen generateScreen(Screen parentScreen) {
+        ThirdPersonEditor.open();
         return YetAnotherConfigLib.createBuilder()
                 .save(()->{
-                    get().thirdPersons = ThirdPerson.pending.stream().map(ThirdPerson::clone).toList();
+                    ThirdPersonEditor.save();
                     HANDLER.save();
                 })
                 .title(Component.translatable("category.cameratweaks.cameratweaks"))
@@ -86,10 +83,8 @@ public class Config {
                         .option(Option.<Boolean>createBuilder()
                                 .name(Component.translatable("cameratweaks.options.fullbright"))
                                 .description(OptionDescription.of(Component.translatable("cameratweaks.options.fullbright.description")))
-                                .binding(false, ()->fullbright, enabled->{
-                                    fullbright = enabled;
-                                    client.gameRenderer.gameRenderState().lightmapRenderState.needsUpdate = true;
-                                }).controller(TickBoxControllerBuilder::create)
+                                .binding(false, ()->fullbright, enabled->fullbright = enabled)
+                                .controller(TickBoxControllerBuilder::create)
                                 .build())
                         .option(Option.<Boolean>createBuilder()
                                 .name(Component.translatable("cameratweaks.options.fullbright.nightvision"))
@@ -168,16 +163,8 @@ public class Config {
                         .option(ButtonOption.createBuilder()
                                 .name(Component.translatable("cameratweaks.options.new"))
                                 .text(Component.empty())
-                                .action((screen, _)->{
-                                    ThirdPerson thirdPerson = new ThirdPerson();
-                                    ThirdPerson.pending.add(thirdPerson);
-                                    if(screen.tabManager.getCurrentTab() instanceof YACLScreen.CategoryTab categoryTab) {
-                                        categoryTab.visitChildren(widget -> {
-                                            if (widget instanceof OptionListWidget list) list.refreshOptions();
-                                        });
-                                        ((Runnable) screen).run();
-                                    }
-                                }).build())
+                                .action((_, _)->ThirdPersonEditor.add())
+                                .build())
                         .build())
                 .build()
                 .generateScreen(parentScreen);

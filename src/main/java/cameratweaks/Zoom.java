@@ -10,11 +10,10 @@ import static cameratweaks.Util.client;
 public class Zoom {
     private static final Util.Lerped initial = new Util.Lerped();
     private static final Util.Lerped scroll = new Util.Lerped();
-    private static int zoom = 5;
-    private static boolean in = true;
+    private static int zoom = Config.get().defaultZoom;
 
     private static TransitionType transition() {
-        return in ? Config.get().zoomTransition : Config.get().zoomTransition.opposite();
+        return Keybinds.zoom.enabled() ? Config.get().zoomTransition : Config.get().zoomTransition.opposite();
     }
 
     public static void start() {
@@ -36,9 +35,7 @@ public class Zoom {
     public static void tick() {
         float delta = client.getDeltaTracker().getGameTimeDeltaTicks();
         float targetZoom = Keybinds.zoom.enabled() ? 1F : 0F;
-        in = targetZoom > initial.get(1F);
-
-        initial.approach(targetZoom, delta / (in ? Config.get().zoomInSpeed : Config.get().zoomOutSpeed));
+        initial.approach(targetZoom, delta / (Keybinds.zoom.enabled() ? Config.get().zoomInSpeed : Config.get().zoomOutSpeed));
 
         targetZoom = zoom / 100F;
         scroll.approach(targetZoom, Math.abs(targetZoom - scroll.get(1F)) * delta / Config.get().zoomScrollSpeed);

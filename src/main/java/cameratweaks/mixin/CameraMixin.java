@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Camera.class)
@@ -54,10 +53,13 @@ public abstract class CameraMixin {
         setPosition(Freecam.pos.getPos(partialTicks));
     }
 
-    @Redirect(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 1))
-    private void changeRotation(Camera instance, float yaw, float pitch) {
-        if (Freelook.state.active()) this.setRotation(Freelook.yaw, Freelook.pitch);
-        else this.setRotation(yaw, pitch);
+    @WrapOperation(method = "alignWithEntity", at = {
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 0),
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 1)
+    })
+    private void changeRotation(Camera instance, float yaw, float pitch, Operation<Void> original) {
+        if (Freelook.state.active()) original.call(instance, Freelook.yaw, Freelook.pitch);
+        else original.call(instance, yaw, pitch);
     }
 
     @Inject(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(F)F"), cancellable = true)

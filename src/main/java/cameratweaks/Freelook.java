@@ -1,6 +1,8 @@
 package cameratweaks;
 
 import cameratweaks.config.Config;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 
 import static cameratweaks.Util.client;
 
@@ -37,6 +39,18 @@ public class Freelook {
             client.player.setYRot(Freelook.yaw);
             state = State.PAUSED;
         }
+    }
+
+    public static void turn(double cursorDeltaX, double cursorDeltaY) {
+        pitch += (float) cursorDeltaY * 0.15F;
+        yaw += (float) cursorDeltaX * 0.15F;
+    }
+
+    public static void animate(Entity camera) {
+        if (camera == null) camera = client.player;
+        pitch = Mth.wrapDegrees(Mth.rotLerp(0.35f, pitch, camera.getXRot()));
+        yaw = Mth.wrapDegrees(Mth.rotLerp(0.35f, yaw, camera.getYRot()));
+        if (Math.abs((Mth.wrapDegrees(camera.getXRot()) - pitch) + (Mth.wrapDegrees(camera.getYRot()) - yaw)) < 0.4f) state = State.INACTIVE;
     }
 
     public static void tick() {

@@ -16,7 +16,8 @@ import org.jspecify.annotations.NonNull;
 public record KeymappingController(Option<Integer> option) implements Controller<Integer> {
     @Override
     public Component formatValue() {
-        return InputConstants.Type.KEYBOARD.getOrCreate(option.pendingValue()).getDisplayName();
+        InputConstants.Key key = option.pendingValue() == -1 ? InputConstants.UNKNOWN : InputConstants.Type.KEYBOARD.getOrCreate(option.pendingValue());
+        return key.getDisplayName();
     }
 
     @Override
@@ -47,14 +48,19 @@ public record KeymappingController(Option<Integer> option) implements Controller
 
         @Override
         public boolean keyPressed(@NonNull KeyEvent event) {
-            if (!listening) return false;
-            listening = false;
-            if(event.key() != InputConstants.KEY_ESCAPE) control.option().requestSet(event.key());
+            if (listening) {
+                listening = false;
+                if (!event.isEscape()) control.option().requestSet(event.key());
+                return true;
+            }
+            if (!isFocused() || !isAvailable() || !event.isSelection()) return false;
+            listening = true;
             return true;
         }
 
         @Override
         protected Component getValueText() {
+            listening &= isFocused();
             if(listening) return Component.literal("> ")
                     .append(control.formatValue().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE))
                     .append(" <")

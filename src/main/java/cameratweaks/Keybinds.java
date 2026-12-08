@@ -7,6 +7,8 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static cameratweaks.Util.client;
@@ -32,26 +34,23 @@ public class Keybinds {
     public static void init() {
         new BetterKeybind("freelook.hold", 0)
                 .onPress(() -> freelook.setEnabled(true), () -> freelook.setEnabled(false)).condition(()->Freelook.state != Freelook.State.THIRD_PERSON);
-        new BetterKeybind("fullbright", InputConstants.KEY_Y).toggle().defaultEnabled(Config.get().fullbright).onPress(
-                () -> {
-                    Config.get().fullbright = true;
-                    client.gameRenderer.gameRenderState().lightmapRenderState.needsUpdate = true;
-                    Config.HANDLER.save();
-                },
-                () -> {
-                    Config.get().fullbright = false;
-                    client.gameRenderer.gameRenderState().lightmapRenderState.needsUpdate = true;
-                    Config.HANDLER.save();
-                });
-        new BetterKeybind("disableFog", 0).toggle().defaultEnabled(Config.get().disableFog).onPress(
-                () -> {
-                    Config.get().disableFog = true;
-                    Config.HANDLER.save();
-                },
-                () -> {
-                    Config.get().disableFog = false;
-                    Config.HANDLER.save();
-                });
+        configToggle("fullbright", InputConstants.KEY_Y, () -> Config.get().fullbright, value -> Config.get().fullbright = value);
+        configToggle("disableFog", 0, () -> Config.get().disableFog, value -> Config.get().disableFog = value);
+    }
+
+    private static void configToggle(String translationKey, int keyCode, BooleanSupplier getter, Consumer<Boolean> setter) {
+        new BetterKeybind(translationKey, keyCode) {
+            @Override
+            public boolean enabled() {
+                return getter.getAsBoolean();
+            }
+
+            @Override
+            public void setEnabled(boolean enabled) {
+                setter.accept(enabled);
+                Config.HANDLER.save();
+            }
+        }.toggle();
     }
 
     public static class BetterKeybind extends KeyMapping {
@@ -78,11 +77,6 @@ public class Keybinds {
             return this;
         }
         
-        public BetterKeybind defaultEnabled(boolean enabled) {
-            this.enabled = enabled;
-            return this;
-        }
-        
         public BetterKeybind condition(Supplier<Boolean> condition) {
             this.condition = condition;
             return this;
@@ -95,8 +89,8 @@ public class Keybinds {
                     if (!pressed && isDown()) {
                         if (used) used = false;
                         else {
-                            setEnabled(!enabled);
-                            client.player.sendOverlayMessage(Component.translatable(getName().substring(4) + (enabled ? ".on" : ".off")));
+                            setEnabled(!enabled());
+                            client.player.sendOverlayMessage(Component.translatable(getName().substring(4) + (enabled() ? ".on" : ".off")));
                         }
                     }
                 } else setEnabled(pressed);

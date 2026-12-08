@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,14 +22,15 @@ public class LocalPlayerMixin {
     private static HitResult raycast(Entity instance, double d, float f, boolean bl, Operation<HitResult> original) {
         if(Freelook.state == Freelook.State.THIRD_PERSON) {
             Vec3 vec3 = instance.getEyePosition(f);
-            return instance.level().clip(new ClipContext(vec3, vec3.add(instance.calculateViewVector(Freelook.pitch, Freelook.yaw).scale(d)),
+            return instance.level().clip(new ClipContext(vec3, vec3.add(Entity.calculateViewVector(Freelook.pitch, Freelook.yaw).scale(d)),
                     ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, instance));
         }
         return original.call(instance, d, f, bl);
     }
 
-    @Inject(method = "hurtTo", at = @At("HEAD"))
-    private void onHurtTo(float f, CallbackInfo ci) {
+    // lastHurt is only written when health drops, hurtTo also runs on healing and hunger updates
+    @Inject(method = "hurtTo", at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;lastHurt:F", opcode = Opcodes.PUTFIELD))
+    private void onDamage(float newHealth, CallbackInfo ci) {
         if (Config.get().disableFreecamOnDamage) {
             Keybinds.freecam.setEnabled(false);
         }

@@ -55,7 +55,7 @@ public class Freecam {
                 setPosition();
                 cameras[i] = pos.toStatic();
                 client.player.sendOverlayMessage(Component.translatable("cameratweaks.freecam.camera.saved", i + 1));
-            } else client.player.sendOverlayMessage(Component.translatable("cameratweaks.freecam.camera.unknown", i + 1, Keybinds.playerMovement.getTranslatedKeyMessage(), i + 1));
+            } else client.player.sendOverlayMessage(Component.translatable("cameratweaks.freecam.camera.unknown", i + 1, Keybinds.saveFreecam.getTranslatedKeyMessage(), i + 1));
             return;
         }
         if (cameras[i].dimension != client.level.dimension()) {
@@ -87,6 +87,11 @@ public class Freecam {
         Camera camera = client.gameRenderer.mainCamera();
         int fov = ThirdPerson.current == null || !ThirdPerson.current.changedFov? client.options.fov().get() : ThirdPerson.current.fov;
         pos = new Util.LerpedPos(client.level.dimension(), camera.position(), camera.xRot(), camera.yaw(), fov);
+    }
+
+    public static void turn(double cursorDeltaX, double cursorDeltaY) {
+        pos.yaw += (float) cursorDeltaX * 0.15F;
+        pos.pitch = Mth.clamp(pos.pitch + (float) cursorDeltaY * 0.15F, -90.0F, 90.0F);
     }
 
     public static void update(float delta) {
