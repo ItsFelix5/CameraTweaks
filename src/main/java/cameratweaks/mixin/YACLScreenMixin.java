@@ -39,7 +39,6 @@ public abstract class YACLScreenMixin implements Runnable {
     @WrapOperation(method = "cancelOrReset", at = @At(value = "INVOKE", target = "Ldev/isxander/yacl3/api/utils/OptionUtils;forEachOptions(Ldev/isxander/yacl3/api/YetAnotherConfigLib;" +
             "Ljava/util/function/Consumer;)V", ordinal = 1))
     private void reset(YetAnotherConfigLib yacl, Consumer<Option<?>> consumer, Operation<Void> original) {
-        // Resetting deletes the custom third persons, so only do that while they are visible
         if(tabManager.getCurrentTab() instanceof YACLScreen.CategoryTab tab && tab.getTabTitle().equals(Component.translatable("cameratweaks.options.thirdperson")))
             ThirdPersonEditor.reset();
         original.call(yacl, consumer);
