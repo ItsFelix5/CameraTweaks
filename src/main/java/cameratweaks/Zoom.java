@@ -17,12 +17,13 @@ public class Zoom {
     }
 
     public static void start() {
+        if (!Config.get().rememberZoom) zoom = Config.get().defaultZoom;
+        scroll.tick(zoom / 100F);
         if (Config.get().cinematicZoom) client.options.smoothCamera = true;
         if (transition().hasInverse()) initial.modify(transition()::inverse);
     }
 
     public static void stop() {
-        if (!Config.get().rememberZoom) zoom = Config.get().defaultZoom;
         if (Config.get().cinematicZoom) client.options.smoothCamera = false;
         if (transition().hasInverse()) initial.modify(transition()::inverse);
     }
@@ -33,12 +34,9 @@ public class Zoom {
     }
 
     public static void tick() {
-        float delta = client.getDeltaTracker().getGameTimeDeltaTicks();
-        float targetZoom = Keybinds.zoom.enabled() ? 1F : 0F;
-        initial.approach(targetZoom, delta / (Keybinds.zoom.enabled() ? Config.get().zoomInSpeed : Config.get().zoomOutSpeed));
-
-        targetZoom = zoom / 100F;
-        scroll.approach(targetZoom, Math.abs(targetZoom - scroll.get(1F)) * delta / Config.get().zoomScrollSpeed);
+        boolean zooming = Keybinds.zoom.enabled();
+        initial.approach(zooming ? 1F : 0F, zooming ? Config.get().zoomInSpeed * 3F : Config.get().zoomOutSpeed * 3F);
+        scroll.approach(zoom / 100F, Config.get().zoomScrollSpeed * 3F);
     }
 
     public static float zoomDivisor(float tickDelta) {

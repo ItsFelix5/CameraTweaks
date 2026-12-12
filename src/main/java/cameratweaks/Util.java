@@ -91,10 +91,10 @@ public class Util {
         private float prev = 0F;
         private float current = 0F;
 
-        public void approach(float target, float step) {
-            if (Float.isNaN(step) || Float.isInfinite(step)) prev = current = target;
-            else if (target > current) tick(Math.min(current + step, target));
-            else tick(Math.max(current - step, target));
+        public void approach(float target, float ticks) {
+            if (Float.isNaN(ticks) || Float.isInfinite(ticks) || ticks <= 0F) prev = current = target;
+            else if (target > current) tick(Math.min(current + 1F/ticks, target));
+            else tick(Math.max(current - 1F/ticks, target));
         }
 
         public void tick(float newValue) {

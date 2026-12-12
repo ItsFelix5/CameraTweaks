@@ -31,13 +31,13 @@
   "cameratweaks.options.zoomAnimation.description": "How zooming should be interpolated. See easings.net for more info.",
 
   "cameratweaks.options.zoomInSpeed": "Zoom In Duration",
-  "cameratweaks.options.zoomInSpeed.description": "How fast zoom activation should animate.",
+  "cameratweaks.options.zoomInSpeed.description": "How long the zoom in animation takes.",
 
   "cameratweaks.options.zoomOutSpeed": "Zoom Out Duration",
-  "cameratweaks.options.zoomOutSpeed.description": "How fast zoom deactivation should animate.",
+  "cameratweaks.options.zoomOutSpeed.description": "How long the zoom out animation takes.",
 
   "cameratweaks.options.zoomScrollSpeed": "Zoom Scroll Duration",
-  "cameratweaks.options.zoomScrollSpeed.description": "How fast scrolling should be interpolated.",
+  "cameratweaks.options.zoomScrollSpeed.description": "How long a full zoom level change takes to interpolate.",
 
   "cameratweaks.options.cinematicZoom": "Enable Cinematic Camera When Zooming",
   "cameratweaks.options.cinematicZoom.description": "Whether to smoothen camera movements when zoomed in.",
