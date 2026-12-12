@@ -1,14 +1,12 @@
 package cameratweaks.mixin;
 
 import cameratweaks.config.Config;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.FogRenderer;
-import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -19,8 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {
     @Inject(method = "setupFog", at = @At("RETURN"))
-    private void getFogBuffer(Camera camera, int viewDistance, DeltaTracker deltaTracker, float f, ClientLevel clientLevel, CallbackInfoReturnable<Vector4f> cir, @Local(name = "fog") FogData data) {
+    private void getFogBuffer(Camera camera, int viewDistance, DeltaTracker deltaTracker, float f, ClientLevel clientLevel, boolean bl, CallbackInfoReturnable<FogData> cir) {
         if (!Config.get().disableFog) return;
+        FogData data = cir.getReturnValue();
         data.environmentalStart = data.environmentalEnd = data.renderDistanceStart = data.renderDistanceEnd
                 = viewDistance * 64;
         data.skyEnd = viewDistance * 16;

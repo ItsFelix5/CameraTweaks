@@ -91,7 +91,7 @@ public class Freecam {
 
     public static void turn(double cursorDeltaX, double cursorDeltaY) {
         pos.yaw += (float) cursorDeltaX * 0.15F;
-        pos.pitch = Mth.clamp(pos.pitch + (float) cursorDeltaY * 0.15F, -90.0F, 90.0F);
+        pos.pitch = Math.clamp(pos.pitch + (float) cursorDeltaY * 0.15F, -90.0F, 90.0F);
     }
 
     public static void update(float delta) {

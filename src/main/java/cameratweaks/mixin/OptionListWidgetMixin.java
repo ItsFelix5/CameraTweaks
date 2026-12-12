@@ -49,7 +49,7 @@ public abstract class OptionListWidgetMixin extends YACLSelectionList<OptionList
     }
 
     @Mixin(value = OptionListWidget.GroupSeparatorEntry.class, remap = false)
-    public static class GroupSeparatorEntryMixin {
+    public static class noPhysicsnoPhysicsGroupSeparatorEntryMixin {
         @Unique private TooltipButtonWidget removeListButton;
         @Shadow @Final protected LowProfileButtonWidget expandMinimizeButton;
 
@@ -61,10 +61,10 @@ public abstract class OptionListWidgetMixin extends YACLSelectionList<OptionList
         }
 
         @Inject(method = "extractContent", at = @At("TAIL"), remap = true)
-        public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+        public void render(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo ci) {
             if(removeListButton != null) {
                 removeListButton.setY(expandMinimizeButton.getY());
-                removeListButton.extractRenderState(graphics, mouseX, mouseY, a);
+                removeListButton.extractRenderState(graphics);
             }
         }
 

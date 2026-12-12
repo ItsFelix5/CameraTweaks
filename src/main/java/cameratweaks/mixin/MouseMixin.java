@@ -8,7 +8,6 @@ import net.minecraft.client.MouseHandler;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.ScrollWheelHandler;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.joml.Vector2i;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +24,7 @@ public class MouseMixin {
         if (Keybinds.zoom.enabled()) Zoom.zoom(vector2i.y > 0);
         else if (ThirdPerson.current != null && Keybinds.thirdPersonModifier.enabled()) ThirdPerson.modifyDistance(vector2i.y / 3F);
         else if (Keybinds.freecam.enabled() && !Keybinds.playerMovement.enabled()) minecraft.player.sendOverlayMessage(Component.translatable("cameratweaks.freecam.speed",
-                (int) (20 * (Freecam.speed = Mth.clamp(Freecam.speed + (float) vector2i.y * 0.05F, 0.0F, 6F)))));
+                (int) (20 * (Freecam.speed = Math.clamp(Freecam.speed + (float) vector2i.y * 0.05F, 0.0F, 6F)))));
         else return vector2i;
         return new Vector2i(0, 0);
     }

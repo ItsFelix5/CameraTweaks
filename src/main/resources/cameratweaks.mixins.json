@@ -12,6 +12,7 @@
     "HeldItemRendererMixin",
     "InputMixin",
     "KeyboardMixin",
+    "LevelExtractorMixin",
     "LevelRendererMixin",
     "LightmapTextureManagerMixin",
     "LocalPlayerMixin",
