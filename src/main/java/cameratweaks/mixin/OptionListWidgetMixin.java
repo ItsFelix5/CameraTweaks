@@ -49,7 +49,7 @@ public abstract class OptionListWidgetMixin extends YACLSelectionList<OptionList
     }
 
     @Mixin(value = OptionListWidget.GroupSeparatorEntry.class, remap = false)
-    public static class noPhysicsnoPhysicsGroupSeparatorEntryMixin {
+    public static class GroupSeparatorEntryMixin {
         @Unique private TooltipButtonWidget removeListButton;
         @Shadow @Final protected LowProfileButtonWidget expandMinimizeButton;
 
